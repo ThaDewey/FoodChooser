@@ -29,6 +29,7 @@
   li { display:flex; align-items:center; justify-content:space-between; background:var(--card); border-radius:12px; padding:12px 14px; margin-bottom:6px; font-size:1.05rem; }
   li.skipped span { color:var(--muted); text-decoration:line-through; }
   li button { border:none; background:none; font-size:1.4rem; color:#b33; cursor:pointer; padding:4px 10px; }
+  button.file { background:#6c757d; font-size:.95rem; padding:14px 6px; }
   .note { color:var(--muted); font-size:.85rem; text-align:center; margin-top:16px; }
 </style>
 </head>
@@ -53,6 +54,15 @@
   </form>
   <ul id="list"></ul>
   <p class="note">Skipped items sit out for tonight and come back tomorrow. ✕ deletes for good.</p>
+
+  <h2 style="margin-top:28px">Master list file</h2>
+  <div class="actions" style="margin-bottom:8px">
+    <button class="big file" id="download">⬇ Download</button>
+    <button class="big file" id="replace">⬆ Load (replace)</button>
+    <button class="big file" id="merge">＋ Load (add)</button>
+  </div>
+  <input type="file" id="filePicker" accept=".txt,text/plain" hidden>
+  <p class="note" id="fileMsg" style="margin-top:0">Download saves a text file. Edit it in Notepad (one item per line under [Cook] and [Eat Out]), then load it on any phone.</p>
 </main>
 
 <script>
@@ -146,6 +156,72 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === t));
   current = null; showResult(); render();
 });
+
+// ---- Master list file: download / load ----
+function listsToText() {
+  return '[Cook]\n' + state.lists.cook.join('\n') + '\n\n[Eat Out]\n' + state.lists.out.join('\n') + '\n';
+}
+
+function textToLists(text) {
+  const lists = { cook: [], out: [] };
+  let section = null;
+  text.split(/\r?\n/).forEach(raw => {
+    const line = raw.trim();
+    if (!line) return;
+    const head = line.match(/^\[(.+)\]$/);
+    if (head) {
+      const name = head[1].trim().toLowerCase();
+      section = name === 'cook' ? 'cook' : (name === 'eat out' || name === 'out') ? 'out' : null;
+      return;
+    }
+    if (section) lists[section].push(line);
+  });
+  return lists;
+}
+
+function dedupe(arr) {
+  const seen = new Set();
+  return arr.filter(x => { const k = x.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+}
+
+$('download').onclick = () => {
+  const blob = new Blob([listsToText()], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'dinner-list.txt';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  $('fileMsg').textContent = 'Saved dinner-list.txt';
+};
+
+let fileAction = 'replace';
+$('replace').onclick = () => { fileAction = 'replace'; $('filePicker').click(); };
+$('merge').onclick = () => { fileAction = 'merge'; $('filePicker').click(); };
+
+$('filePicker').onchange = e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const loaded = textToLists(String(reader.result));
+    const count = loaded.cook.length + loaded.out.length;
+    if (count === 0) {
+      $('fileMsg').textContent = 'No items found. The file needs [Cook] and [Eat Out] headings with one item per line.';
+      return;
+    }
+    if (fileAction === 'replace') {
+      state.lists = { cook: dedupe(loaded.cook), out: dedupe(loaded.out) };
+      state.skipped = { day: today(), items: [] };
+    } else {
+      state.lists.cook = dedupe(state.lists.cook.concat(loaded.cook));
+      state.lists.out = dedupe(state.lists.out.concat(loaded.out));
+    }
+    current = null; showResult(); save(); render();
+    $('fileMsg').textContent = (fileAction === 'replace' ? 'Replaced your lists with ' : 'Added from file: ') + count + ' items.';
+  };
+  reader.readAsText(file);
+};
 
 render();
 </script>
