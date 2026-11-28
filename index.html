@@ -1,229 +1,395 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f4a261">
-<title>Dinner Picker</title>
-<style>
-  :root { --bg:#fff8f0; --ink:#2b2118; --accent:#e76f51; --accent2:#2a9d8f; --card:#ffffff; --muted:#8a7d70; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--ink); min-height:100vh; }
-  main { max-width:480px; margin:0 auto; padding:16px; }
-  h1 { text-align:center; margin:8px 0 16px; }
-  .tabs { display:flex; gap:8px; margin-bottom:16px; }
-  .tab { flex:1; padding:16px; font-size:1.2rem; border:3px solid var(--accent); background:var(--card); color:var(--accent); border-radius:14px; cursor:pointer; font-weight:700; }
-  .tab.active { background:var(--accent); color:#fff; }
-  .result { background:var(--card); border-radius:18px; padding:28px 16px; text-align:center; font-size:2rem; font-weight:800; min-height:130px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(0,0,0,.1); margin-bottom:12px; word-break:break-word; }
-  .result.empty { font-size:1.1rem; font-weight:400; color:var(--muted); }
-  .actions { display:flex; gap:8px; margin-bottom:24px; }
-  button.big { flex:1; padding:18px; font-size:1.2rem; font-weight:700; border:none; border-radius:14px; color:#fff; cursor:pointer; }
-  #roll { background:var(--accent2); }
-  #skip { background:var(--accent); }
-  button:disabled { opacity:.4; }
-  h2 { font-size:1.1rem; margin:0 0 8px; }
-  .add { display:flex; gap:8px; margin-bottom:12px; }
-  .add input { flex:1; padding:14px; font-size:1.1rem; border:2px solid #d9cbbb; border-radius:12px; min-width:0; }
-  .add button { padding:0 20px; font-size:1.1rem; font-weight:700; border:none; border-radius:12px; background:var(--accent2); color:#fff; cursor:pointer; }
-  ul { list-style:none; padding:0; margin:0; }
-  li { display:flex; align-items:center; justify-content:space-between; background:var(--card); border-radius:12px; padding:12px 14px; margin-bottom:6px; font-size:1.05rem; }
-  li.skipped span { color:var(--muted); text-decoration:line-through; }
-  li button { border:none; background:none; font-size:1.4rem; color:#b33; cursor:pointer; padding:4px 10px; }
-  button.file { background:#6c757d; font-size:.95rem; padding:14px 6px; }
-  .note { color:var(--muted); font-size:.85rem; text-align:center; margin-top:16px; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4a261">
+  <title>Dinner Picker</title>
+  <style>
+    :root {
+      --bg: #fff8f0;
+      --ink: #2b2118;
+      --accent: #e76f51;
+      --accent2: #2a9d8f;
+      --card: #ffffff;
+      --muted: #8a7d70;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    main {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    h1 {
+      text-align: center;
+      margin: 8px 0 16px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 16px;
+      font-size: 1.2rem;
+      border: 3px solid var(--accent);
+      background: var(--card);
+      color: var(--accent);
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .result {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 28px 16px;
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 800;
+      min-height: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, .1);
+      margin-bottom: 12px;
+      word-break: break-word;
+    }
+
+    .result.empty {
+      font-size: 1.1rem;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    button.big {
+      flex: 1;
+      padding: 18px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 14px;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    #roll {
+      background: var(--accent2);
+    }
+
+    #skip {
+      background: var(--accent);
+    }
+
+    button:disabled {
+      opacity: .4;
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      margin: 0 0 8px;
+    }
+
+    .add {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .add input {
+      flex: 1;
+      padding: 14px;
+      font-size: 1.1rem;
+      border: 2px solid #d9cbbb;
+      border-radius: 12px;
+      min-width: 0;
+    }
+
+    .add button {
+      padding: 0 20px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent2);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 6px;
+      font-size: 1.05rem;
+    }
+
+    li.skipped span {
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    li button {
+      border: none;
+      background: none;
+      font-size: 1.4rem;
+      color: #b33;
+      cursor: pointer;
+      padding: 4px 10px;
+    }
+
+    button.file {
+      background: #6c757d;
+      font-size: .95rem;
+      padding: 14px 6px;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: .85rem;
+      text-align: center;
+      margin-top: 16px;
+    }
+  </style>
 </head>
+
 <body>
-<main>
-  <h1>🍽️ Dinner Picker</h1>
-  <div class="tabs">
-    <button class="tab active" data-mode="cook">🍳 Cook</button>
-    <button class="tab" data-mode="out">🚗 Eat Out</button>
-  </div>
+  <main>
+    <h1>🍽️ Dinner Picker</h1>
+    <div class="tabs">
+      <button class="tab active" data-mode="cook">🍳 Cook</button>
+      <button class="tab" data-mode="out">🚗 Eat Out</button>
+    </div>
 
-  <div id="result" class="result empty">Tap Roll to pick dinner</div>
-  <div class="actions">
-    <button id="roll" class="big">🎲 Roll</button>
-    <button id="skip" class="big" disabled>Skip</button>
-  </div>
+    <div id="result" class="result empty">Tap Roll to pick dinner</div>
+    <div class="actions">
+      <button id="roll" class="big">🎲 Roll</button>
+      <button id="skip" class="big" disabled>Skip</button>
+    </div>
 
-  <h2 id="listTitle">Meals to cook</h2>
-  <form class="add" id="addForm">
-    <input id="newItem" placeholder="Add an item" autocomplete="off">
-    <button type="submit">Add</button>
-  </form>
-  <ul id="list"></ul>
-  <p class="note">Skipped items sit out for tonight and come back tomorrow. ✕ deletes for good.</p>
+    <h2 id="listTitle">Meals to cook</h2>
+    <form class="add" id="addForm">
+      <input id="newItem" placeholder="Add an item" autocomplete="off">
+      <button type="submit">Add</button>
+    </form>
+    <ul id="list"></ul>
+    <p class="note">Skipped items sit out for tonight and come back tomorrow. ✕ deletes for good.</p>
 
-  <h2 style="margin-top:28px">Master list file</h2>
-  <div class="actions" style="margin-bottom:8px">
-    <button class="big file" id="download">⬇ Download</button>
-    <button class="big file" id="replace">⬆ Load (replace)</button>
-    <button class="big file" id="merge">＋ Load (add)</button>
-  </div>
-  <input type="file" id="filePicker" accept=".txt,text/plain" hidden>
-  <p class="note" id="fileMsg" style="margin-top:0">Download saves a text file. Edit it in Notepad (one item per line under [Cook] and [Eat Out]), then load it on any phone.</p>
-</main>
+    <h2 style="margin-top:28px">Master list file</h2>
+    <div class="actions" style="margin-bottom:8px">
+      <button class="big file" id="download">⬇ Download</button>
+      <button class="big file" id="replace">⬆ Load (replace)</button>
+      <button class="big file" id="merge">＋ Load (add)</button>
+    </div>
+    <input type="file" id="filePicker" accept=".json,application/json" hidden>
+    <p class="note" id="fileMsg" style="margin-top:0">Download saves dinner-list.json. Edit it in Notepad (the "cook" and "out" lists), then load it on any phone.</p>
+  </main>
 
-<script>
-const STORE = 'dinnerPicker.v1';
-const today = () => new Date().toDateString();
+  <script>
+    const STORE = 'dinnerPicker.v1';
+    const today = () => new Date().toDateString();
 
-const defaults = {
-  cook: ['Tacos', 'Spaghetti', 'Stir fry', 'Grilled cheese & soup', 'Breakfast for dinner'],
-  out:  ['Pizza', 'Burgers', 'Chinese takeout', 'Sandwich shop']
-};
+    const defaults = {
+      cook: ['Tacos', 'Spaghetti', 'Stir fry', 'Grilled cheese & soup', 'Breakfast for dinner'],
+      out: ['Pizza', 'Burgers', 'Chinese takeout', 'Sandwich shop']
+    };
 
-function load() {
-  try {
-    const s = JSON.parse(localStorage.getItem(STORE));
-    if (s && s.lists) return s;
-  } catch (e) {}
-  return { lists: JSON.parse(JSON.stringify(defaults)), skipped: { day: today(), items: [] } };
-}
-function save() {
-  try { localStorage.setItem(STORE, JSON.stringify(state)); }
-  catch (e) { console.warn('Could not save (storage unavailable):', e); }
-}
+    let firstRun = false;
+    function load() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORE));
+        if (s && s.lists) return s;
+      } catch (e) { }
+      firstRun = true;
+      return { lists: JSON.parse(JSON.stringify(defaults)), skipped: { day: today(), items: [] } };
+    }
+    function save() {
+      try { localStorage.setItem(STORE, JSON.stringify(state)); }
+      catch (e) { console.warn('Could not save (storage unavailable):', e); }
+    }
 
-let state = load();
-let mode = 'cook';
-let current = null;
+    let state = load();
+    let mode = 'cook';
+    let current = null;
 
-// New day: bring skipped items back.
-if (state.skipped.day !== today()) { state.skipped = { day: today(), items: [] }; save(); }
+    // New day: bring skipped items back.
+    if (state.skipped.day !== today()) { state.skipped = { day: today(), items: [] }; save(); }
 
-const $ = id => document.getElementById(id);
-const key = item => mode + ':' + item;
+    const $ = id => document.getElementById(id);
+    const key = item => mode + ':' + item;
 
-function render() {
-  $('listTitle').textContent = mode === 'cook' ? 'Meals to cook' : 'Places to eat out';
-  $('list').innerHTML = '';
-  state.lists[mode].forEach(item => {
-    const li = document.createElement('li');
-    if (state.skipped.items.includes(key(item))) li.className = 'skipped';
-    const span = document.createElement('span');
-    span.textContent = item;
-    const del = document.createElement('button');
-    del.textContent = '✕';
-    del.setAttribute('aria-label', 'Delete ' + item);
-    del.onclick = () => {
-      state.lists[mode] = state.lists[mode].filter(x => x !== item);
-      state.skipped.items = state.skipped.items.filter(k => k !== key(item));
-      if (current === item) current = null, showResult();
+    function render() {
+      $('listTitle').textContent = mode === 'cook' ? 'Meals to cook' : 'Places to eat out';
+      $('list').innerHTML = '';
+      state.lists[mode].forEach(item => {
+        const li = document.createElement('li');
+        if (state.skipped.items.includes(key(item))) li.className = 'skipped';
+        const span = document.createElement('span');
+        span.textContent = item;
+        const del = document.createElement('button');
+        del.textContent = '✕';
+        del.setAttribute('aria-label', 'Delete ' + item);
+        del.onclick = () => {
+          state.lists[mode] = state.lists[mode].filter(x => x !== item);
+          state.skipped.items = state.skipped.items.filter(k => k !== key(item));
+          if (current === item) current = null, showResult();
+          save(); render();
+        };
+        li.append(span, del);
+        $('list').append(li);
+      });
+    }
+
+    function showResult(msg) {
+      const r = $('result');
+      if (current) { r.textContent = current; r.className = 'result'; $('skip').disabled = false; }
+      else { r.textContent = msg || 'Tap Roll to pick dinner'; r.className = 'result empty'; $('skip').disabled = true; }
+    }
+
+    function roll() {
+      const pool = state.lists[mode].filter(x => !state.skipped.items.includes(key(x)));
+      if (pool.length === 0) {
+        current = null;
+        showResult(state.lists[mode].length ? 'Everything is skipped! Add more items.' : 'The list is empty. Add something below.');
+        return;
+      }
+      current = pool[Math.floor(Math.random() * pool.length)];
+      showResult();
+    }
+
+    $('roll').onclick = roll;
+    $('skip').onclick = () => {
+      if (!current) return;
+      state.skipped.items.push(key(current));
+      save(); render(); roll();
+    };
+
+    $('addForm').onsubmit = e => {
+      e.preventDefault();
+      const v = $('newItem').value.trim();
+      if (!v) return;
+      if (!state.lists[mode].some(x => x.toLowerCase() === v.toLowerCase())) state.lists[mode].push(v);
+      $('newItem').value = '';
       save(); render();
     };
-    li.append(span, del);
-    $('list').append(li);
-  });
-}
 
-function showResult(msg) {
-  const r = $('result');
-  if (current) { r.textContent = current; r.className = 'result'; $('skip').disabled = false; }
-  else { r.textContent = msg || 'Tap Roll to pick dinner'; r.className = 'result empty'; $('skip').disabled = true; }
-}
+    document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+      mode = t.dataset.mode;
+      document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === t));
+      current = null; showResult(); render();
+    });
 
-function roll() {
-  const pool = state.lists[mode].filter(x => !state.skipped.items.includes(key(x)));
-  if (pool.length === 0) {
-    current = null;
-    showResult(state.lists[mode].length ? 'Everything is skipped! Add more items.' : 'The list is empty. Add something below.');
-    return;
-  }
-  current = pool[Math.floor(Math.random() * pool.length)];
-  showResult();
-}
-
-$('roll').onclick = roll;
-$('skip').onclick = () => {
-  if (!current) return;
-  state.skipped.items.push(key(current));
-  save(); render(); roll();
-};
-
-$('addForm').onsubmit = e => {
-  e.preventDefault();
-  const v = $('newItem').value.trim();
-  if (!v) return;
-  if (!state.lists[mode].some(x => x.toLowerCase() === v.toLowerCase())) state.lists[mode].push(v);
-  $('newItem').value = '';
-  save(); render();
-};
-
-document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
-  mode = t.dataset.mode;
-  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === t));
-  current = null; showResult(); render();
-});
-
-// ---- Master list file: download / load ----
-function listsToText() {
-  return '[Cook]\n' + state.lists.cook.join('\n') + '\n\n[Eat Out]\n' + state.lists.out.join('\n') + '\n';
-}
-
-function textToLists(text) {
-  const lists = { cook: [], out: [] };
-  let section = null;
-  text.split(/\r?\n/).forEach(raw => {
-    const line = raw.trim();
-    if (!line) return;
-    const head = line.match(/^\[(.+)\]$/);
-    if (head) {
-      const name = head[1].trim().toLowerCase();
-      section = name === 'cook' ? 'cook' : (name === 'eat out' || name === 'out') ? 'out' : null;
-      return;
+    // ---- Master list file: download / load ----
+    function listsToJson() {
+      return JSON.stringify({ cook: state.lists.cook, out: state.lists.out }, null, 2) + '\n';
     }
-    if (section) lists[section].push(line);
-  });
-  return lists;
-}
 
-function dedupe(arr) {
-  const seen = new Set();
-  return arr.filter(x => { const k = x.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
-}
-
-$('download').onclick = () => {
-  const blob = new Blob([listsToText()], { type: 'text/plain' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'dinner-list.txt';
-  a.click();
-  URL.revokeObjectURL(a.href);
-  $('fileMsg').textContent = 'Saved dinner-list.txt';
-};
-
-let fileAction = 'replace';
-$('replace').onclick = () => { fileAction = 'replace'; $('filePicker').click(); };
-$('merge').onclick = () => { fileAction = 'merge'; $('filePicker').click(); };
-
-$('filePicker').onchange = e => {
-  const file = e.target.files[0];
-  e.target.value = '';
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    const loaded = textToLists(String(reader.result));
-    const count = loaded.cook.length + loaded.out.length;
-    if (count === 0) {
-      $('fileMsg').textContent = 'No items found. The file needs [Cook] and [Eat Out] headings with one item per line.';
-      return;
+    // Accepts {"cook": [...], "out": [...]}. Returns null if the file isn't valid.
+    function jsonToLists(data) {
+      let obj;
+      try { obj = typeof data === 'string' ? JSON.parse(data) : data; } catch (e) { return null; }
+      if (!obj || typeof obj !== 'object') return null;
+      const clean = a => Array.isArray(a) ? a.filter(x => typeof x === 'string').map(x => x.trim()).filter(Boolean) : [];
+      return { cook: clean(obj.cook), out: clean(obj.out) };
     }
-    if (fileAction === 'replace') {
-      state.lists = { cook: dedupe(loaded.cook), out: dedupe(loaded.out) };
-      state.skipped = { day: today(), items: [] };
-    } else {
-      state.lists.cook = dedupe(state.lists.cook.concat(loaded.cook));
-      state.lists.out = dedupe(state.lists.out.concat(loaded.out));
-    }
-    current = null; showResult(); save(); render();
-    $('fileMsg').textContent = (fileAction === 'replace' ? 'Replaced your lists with ' : 'Added from file: ') + count + ' items.';
-  };
-  reader.readAsText(file);
-};
 
-render();
-</script>
+    function dedupe(arr) {
+      const seen = new Set();
+      return arr.filter(x => { const k = x.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+    }
+
+    $('download').onclick = () => {
+      const blob = new Blob([listsToJson()], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'dinner-list.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      $('fileMsg').textContent = 'Saved dinner-list.json';
+    };
+
+    let fileAction = 'replace';
+    $('replace').onclick = () => { fileAction = 'replace'; $('filePicker').click(); };
+    $('merge').onclick = () => { fileAction = 'merge'; $('filePicker').click(); };
+
+    $('filePicker').onchange = e => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const loaded = jsonToLists(String(reader.result));
+        const count = loaded ? loaded.cook.length + loaded.out.length : 0;
+        if (count === 0) {
+          $('fileMsg').textContent = 'No items found. The file must be JSON like {"cook": ["Tacos"], "out": ["Pizza"]}.';
+          return;
+        }
+        if (fileAction === 'replace') {
+          state.lists = { cook: dedupe(loaded.cook), out: dedupe(loaded.out) };
+          state.skipped = { day: today(), items: [] };
+        } else {
+          state.lists.cook = dedupe(state.lists.cook.concat(loaded.cook));
+          state.lists.out = dedupe(state.lists.out.concat(loaded.out));
+        }
+        current = null; showResult(); save(); render();
+        $('fileMsg').textContent = (fileAction === 'replace' ? 'Replaced your lists with ' : 'Added from file: ') + count + ' items.';
+      };
+      reader.readAsText(file);
+    };
+
+    render();
+
+    // First time on this device: start from dinner-list.json if it sits next to this page.
+    // (Does nothing when the page is opened straight from a folder; the built-in examples stay.)
+    if (firstRun) {
+      fetch('dinner-list.json')
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          const loaded = jsonToLists(data);
+          if (!loaded || loaded.cook.length + loaded.out.length === 0) return;
+          state.lists = { cook: dedupe(loaded.cook), out: dedupe(loaded.out) };
+          save(); render();
+        })
+        .catch(() => { });
+    }
+  </script>
 </body>
+
 </html>

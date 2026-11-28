@@ -1,0 +1,15 @@
+{
+  "cook": [
+    "Tacos",
+    "Spaghetti",
+    "Stir fry",
+    "Grilled cheese & soup",
+    "Breakfast for dinner"
+  ],
+  "out": [
+    "Pizza",
+    "Burgers",
+    "Chinese takeout",
+    "Sandwich shop"
+  ]
+}
