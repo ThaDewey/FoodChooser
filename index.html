@@ -175,10 +175,32 @@
       padding: 4px 10px;
     }
 
-    button.file {
+    button.file,
+    label.file {
       background: #6c757d;
       font-size: .95rem;
       padding: 14px 6px;
+    }
+
+    label.big {
+      flex: 1;
+      display: block;
+      text-align: center;
+      font-weight: 700;
+      color: #fff;
+      border-radius: 14px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    label.file input.picker {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
     }
 
     .note {
@@ -214,12 +236,14 @@
 
     <h2 style="margin-top:28px">Master list file</h2>
     <div class="actions" style="margin-bottom:8px">
+      <button class="big file" id="defaultBtn">↺ Default</button>
       <button class="big file" id="download">⬇ Download</button>
-      <button class="big file" id="replace">⬆ Load (replace)</button>
-      <button class="big file" id="merge">＋ Load (add)</button>
     </div>
-    <input type="file" id="filePicker" accept=".json,application/json" hidden>
-    <p class="note" id="fileMsg" style="margin-top:0">Download saves dinner-list.json. Edit it in Notepad (the "cook" and "out" lists), then load it on any phone.</p>
+    <div class="actions" style="margin-bottom:8px">
+      <label class="big file">⬆ Load (replace)<input type="file" id="replacePicker" class="picker"></label>
+      <label class="big file">＋ Load (add)<input type="file" id="mergePicker" class="picker"></label>
+    </div>
+    <p class="note" id="fileMsg" style="margin-top:0">Default puts back the list from dinner-list.json on the website. Download saves your current list; Load reads a dinner-list.json file.</p>
   </main>
 
   <script>
@@ -228,7 +252,8 @@
 
     const defaults = {
       cook: ['Tacos', 'Spaghetti', 'Stir fry', 'Grilled cheese & soup', 'Breakfast for dinner'],
-      out: ['Pizza', 'Burgers', 'Chinese takeout', 'Sandwich shop']
+      out: ['Pizza Hut', 'Burger King', "Wendy's", 'Chick-fil-A', "McDonald's", 'Chinese takeout', "McCalister's",
+        "Fuzzy Taco's", 'Qdoba', 'Panda Express', 'Taco Bell', 'Golden Chick', "Domino's", 'SubWay', "Jimmy John's"]
     };
 
     let firstRun = false;
@@ -346,14 +371,15 @@
     };
 
     let fileAction = 'replace';
-    $('replace').onclick = () => { fileAction = 'replace'; $('filePicker').click(); };
-    $('merge').onclick = () => { fileAction = 'merge'; $('filePicker').click(); };
 
-    $('filePicker').onchange = e => {
+    function handlePicked(e, action) {
+      fileAction = action;
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
+      $('fileMsg').textContent = 'Reading ' + file.name + '...';
       const reader = new FileReader();
+      reader.onerror = () => { $('fileMsg').textContent = 'Could not read that file.'; };
       reader.onload = () => {
         const loaded = jsonToLists(String(reader.result));
         const count = loaded ? loaded.cook.length + loaded.out.length : 0;
@@ -372,6 +398,28 @@
         $('fileMsg').textContent = (fileAction === 'replace' ? 'Replaced your lists with ' : 'Added from file: ') + count + ' items.';
       };
       reader.readAsText(file);
+    }
+    $('replacePicker').onchange = e => handlePicked(e, 'replace');
+    $('mergePicker').onchange = e => handlePicked(e, 'merge');
+
+    // Default: pull the latest dinner-list.json from the website (skipping any cached copy).
+    // If the website file can't be reached, fall back to the examples built into this page.
+    $('defaultBtn').onclick = () => {
+      if (!confirm('Replace your current lists with the default list?')) return;
+      const apply = (lists, from) => {
+        state.lists = { cook: dedupe(lists.cook), out: dedupe(lists.out) };
+        state.skipped = { day: today(), items: [] };
+        current = null; showResult(); save(); render();
+        $('fileMsg').textContent = 'Default list restored (' + from + ').';
+      };
+      fetch('dinner-list.json', { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
+        .then(data => {
+          const loaded = jsonToLists(data);
+          if (!loaded || loaded.cook.length + loaded.out.length === 0) throw new Error('empty file');
+          apply(loaded, 'from dinner-list.json');
+        })
+        .catch(() => apply(JSON.parse(JSON.stringify(defaults)), 'built-in examples, website file not reachable'));
     };
 
     render();
